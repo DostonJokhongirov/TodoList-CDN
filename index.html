@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <link rel="stylesheet" href="style.css">
+    <title>To do list</title>
+
+</head>
+<body>
+    <div id="root"></div>
+    <script type="text/babel">
+        function App() { 
+            const [notes, setNotes] = React.useState([
+                { id:1, title: "Go to work", date: new Date().toLocaleDateString() },
+                { id:2, title: "Go to home", date: new Date().toLocaleDateString() },
+                { id:3, title: "Go to bed", date: new Date().toLocaleDateString() },
+            ])
+            const [text, setText] = React.useState("")
+            const [edit, setEdit] = React.useState({
+                state: false,
+                id: null
+            })
+
+            function addNote(e) {
+                e.preventDefault()
+
+                if (text.length > 2 && !edit.state) {
+                    const newNote = {
+                        id:notes.length + 1,
+                        title: text,
+                        date: new Date().toLocaleDateString()
+                    }
+                    setNotes([...notes, newNote])
+                    setText("")
+                } else if (text.length > 2 && edit.state) {
+                    setNotes(notes.map(note => note.id === edit.id ? { ...note, title: text } : note))
+                    setText("")
+                    setEdit({ state: false, id: null })
+                }
+            }
+
+            const delNote = (id) => {
+                setNotes(notes.filter(note => (
+                    note.id !== id
+                )))
+            }
+
+            function editNote(id) {
+                const note = notes.find(note => note.id === id)
+                if (note) {
+                    setText(note.title)
+                }
+                setEdit({state: true, id})
+                console.log(edit);
+                
+            }
+            
+            return (
+                <div className="container">
+                    <form onSubmit={addNote} className="form">
+                        <h2>Todo List</h2>
+                        <input 
+                            type="text"
+                            placeholder="Enter a note"
+                            value={text}
+                            onChange={(e) => setText(e.target.value)}
+                        />
+                        <button>{edit.state ? "Confirm changes": "Add new note"}</button>
+                    </form>
+                    {
+                        notes.length ? 
+                            <div className="box">
+                                {
+                                    notes.map(note => {
+                                        return (
+                                            <div className="card" key={note.id}>
+                                                <h2>Title:{note.title}</h2>
+                                                <p>Date:{note.date}</p>
+                                                <button className="del" onClick={() => delNote(note.id)}>x</button>
+                                                <button className="card-edit" onClick={() => editNote(note.id)}><i className="nf nf-fa-pen"></i></button>
+                                            </div>
+                                        )
+                                    })
+                                }
+                            </div>
+                            : 
+                            <h2 className="title">There is no note!</h2>
+                    }
+
+                </div>
+            )
+        }
+        const root = document.getElementById("root");
+        const app = ReactDOM.createRoot(root)
+        app.render(<App />)
+    </script>
+</body>
+</html>
